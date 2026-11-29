@@ -1,0 +1,25 @@
+# KD: The House of Scion
+
+> KD: The House of Scion is a high-end bespoke design house for apparel and handcrafted leather accessories, cut from the finest natural materials. Designed in USA, made in Bharat.
+
+Every piece is made to order. A client chooses a design and a fabric, gives their measurements, and the House's craftsmen cut and make that one piece for that one person. Materials are natural: cotton, linen, wool, silk and premium European leather.
+
+The House makes:
+- Women's apparel: shirts, dresses, trousers, jackets, two-piece suits, turtlenecks, scarves
+- Men's apparel: shirts, blazers, coats and overcoats
+- Girls' apparel: shirts and dresses
+- Leather: jackets and coats, plus handcrafted leather accessories such as device covers
+
+The House does not sell wreaths. The wreaths on the homepage are emblems for the five natural materials.
+
+## Key pages
+- [Home](https://kdscion.com/)
+- [Bespoke Boutique](https://kdscion.com/bespokeboutique.html): the full collection
+- [Women's Pool of Designs](https://kdscion.com/pool-of-designs-woman.html)
+- [Men's Pool of Designs](https://kdscion.com/pool-of-designs-men.html)
+- [Girls' Pool of Designs](https://kdscion.com/pool-of-designs-girl.html)
+- [Leather Accessories](https://kdscion.com/leather-accessories-woman.html)
+- [About the House](https://kdscion.com/foundermessage.html): founder's message
+- [Measurement Guide](https://kdscion.com/measurement%20guide.html)
+- [Contact House](https://kdscion.com/contacthouse.html)
+- [Shipping](https://kdscion.com/shipping.html), [Returns](https://kdscion.com/returns.html), [Privacy](https://kdscion.com/privacy.html)

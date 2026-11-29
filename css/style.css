@@ -902,6 +902,18 @@ a {
   font-weight: 300;
 }
 
+/* Brand statement above the flag rail. The copyright below the rail sits
+   28px (rail padding) + 1.3rem (its 1em margin) away; margin-bottom matches. */
+.footer_branding .footer_statement {
+  font-size: 1.4rem;
+  letter-spacing: 0.15em;
+  line-height: 1.7;
+  max-width: 100rem;
+  text-wrap: balance;
+  margin: 1.5rem auto 1.3rem;
+  padding: 0 1rem;
+}
+
 .footer_contacthouse h4 {
   text-align: center;
   font-size: 2.5rem;
@@ -1291,6 +1303,7 @@ a {
      two centred lines; the " | " that joins them on desktop is dropped rather
      than left dangling at the end of the first line. */
   .footer_branding .footer_legal { text-align: center; }
+  .footer_branding .footer_statement { font-size: 1.2rem; letter-spacing: 0.08em; margin-bottom: 1.1rem; padding: 0 16px; }
   .footer_legal_line { display: block; }
   .footer_legal_sep  { display: none; }
 

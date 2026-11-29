@@ -243,11 +243,58 @@
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
         .blink-cursor { animation: blink 1s step-end infinite; }
 
+        /* ── Tagline reveal: the cursor "types" the House statement ───────── */
+        .tagline-reveal .site-tagline { width: fit-content; max-width: 100%; box-sizing: border-box; }
+        .tagline-reveal { outline: none; cursor: default; -webkit-tap-highlight-color: transparent; }
+        .tagline-reveal .blink-cursor { display: inline-block; transition: color .4s ease, transform .4s ease; }
+        .tagline-reveal.is-open .blink-cursor { animation: none; color: maroon; transform: scaleY(1.25); }
+        .house-statement-wrap {
+            display: grid; grid-template-rows: 0fr;
+            transition: grid-template-rows .55s cubic-bezier(.22,.61,.36,1) .05s;
+            margin-top: -1rem;
+        }
+        .tagline-reveal.is-open .house-statement-wrap { grid-template-rows: 1fr; transition-delay: 0s; }
+        .house-statement-inner { overflow: hidden; min-height: 0; }
+        .house-statement-rule {
+            position: relative; display: block; width: min(42rem, 70%); height: 1.2rem; margin: .6rem auto 1.2rem;
+        }
+        .house-statement-rule::before {
+            content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(128,0,0,.55) 30%, rgba(128,0,0,.55) 70%, transparent);
+            transform: scaleX(0); transition: transform .6s cubic-bezier(.22,.61,.36,1);
+        }
+        .house-statement-rule i {
+            position: absolute; left: 50%; top: 50%; width: .6rem; height: .6rem; margin: -.3rem 0 0 -.3rem;
+            background: #fff; border: 1px solid maroon; transform: rotate(45deg) scale(0);
+            transition: transform .45s cubic-bezier(.34,1.56,.64,1);
+        }
+        .tagline-reveal.is-open .house-statement-rule::before { transform: scaleX(1); transition-delay: .1s; }
+        .tagline-reveal.is-open .house-statement-rule i { transform: rotate(45deg) scale(1); }
+        .house-statement {
+            font-family: "Times New Roman", Times, serif; font-size: 1.4rem; line-height: 1.8;
+            letter-spacing: .12em; color: #2b2b2b; text-align: center; text-wrap: balance;
+            max-width: 64rem; margin: 0 auto 2.4rem; padding: 0 6%;
+        }
+        .house-statement b { font-weight: normal; color: maroon; font-variant: small-caps; letter-spacing: .16em; }
+        .hs-word {
+            display: inline-block; opacity: 0; filter: blur(5px); transform: translateY(.5em);
+            transition: opacity .25s ease, filter .25s ease, transform .25s ease;
+        }
+        .tagline-reveal.is-open .hs-word {
+            opacity: 1; filter: blur(0); transform: none;
+            transition: opacity .6s ease, filter .6s ease, transform .6s cubic-bezier(.22,.61,.36,1);
+            transition-delay: calc(.25s + var(--i) * 28ms);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .house-statement-wrap, .hs-word, .house-statement-rule::before, .house-statement-rule i { transition-duration: .01s !important; transition-delay: 0s !important; }
+        }
+
         @media (max-width: 768px) {
             .site-tagline {
                 font-size: 1.1rem;
                 margin: -12rem auto 2rem;
             }
+            .house-statement { font-size: 1.2rem; letter-spacing: .06em; padding: 0 16px; }
             /* Globe: JS reads wrapper size via getBoundingClientRect(), so setting
                the wrapper here controls both the canvas render size and annotation coords. */
             /* Flexbox on parent guarantees the sphere is viewport-centered
@@ -350,7 +397,60 @@
         </div>
     </figure>
 
+    <!-- Tagline + House statement. The statement is real page text (search engines
+         read it); it is revealed on hover, keyboard focus, or a tap on touch screens. -->
+    <div class="tagline-reveal" tabindex="0" aria-expanded="false">
     <p class="site-tagline">The world of <span style="color:maroon">imagination</span><br>where premium choices are <span style="color:maroon">infinite</span>...<span class="blink-cursor">|</span></p>
+    <div class="house-statement-wrap">
+      <div class="house-statement-inner">
+        <span class="house-statement-rule" aria-hidden="true"><i></i></span>
+        <p class="house-statement"><b>KD: The House of Scion</b> — a high-end bespoke design house for apparel and handcrafted leather accessories, cut from the finest natural materials.</p>
+      </div>
+    </div>
+    </div>
+    <script>
+    (function () {
+      var box = document.querySelector('.tagline-reveal');
+      if (!box) return;
+      /* Split the statement into words so they can settle in one after another.
+         Spaces stay as plain text, so the sentence reads the same to crawlers. */
+      var p = box.querySelector('.house-statement'), i = 0;
+      (function split(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3) {
+            var frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach(function (w) {
+              if (!w) return;
+              if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+              var sp = document.createElement('span');
+              sp.className = 'hs-word'; sp.style.setProperty('--i', i++); sp.textContent = w;
+              frag.appendChild(sp);
+            });
+            n.parentNode.replaceChild(frag, n);
+          } else if (n.nodeType === 1) split(n);
+        });
+      })(p);
+      function set(open) { box.classList.toggle('is-open', open); box.setAttribute('aria-expanded', open); }
+      /* Hover zone = the tagline text and the revealed statement, not the full row.
+         A short grace period lets the pointer cross the gap between them. */
+      var fine = window.matchMedia('(hover: hover)');
+      var tag = box.querySelector('.site-tagline'), inner = box.querySelector('.house-statement-inner'), t;
+      function over() { if (!fine.matches) return; clearTimeout(t); set(true); }
+      function out(e) {
+        if (!fine.matches || (e.relatedTarget && (tag.contains(e.relatedTarget) || inner.contains(e.relatedTarget)))) return;
+        clearTimeout(t); t = setTimeout(function () { set(false); }, 180);
+      }
+      tag.addEventListener('mouseover', over); inner.addEventListener('mouseover', over);
+      tag.addEventListener('mouseout', out);   inner.addEventListener('mouseout', out);
+      /* Keyboard focus opens it on desktop. On touch screens a tap toggles it
+         (focus is ignored there, or the tap would open and close it at once),
+         and a tap anywhere else closes it. */
+      box.addEventListener('focus', function () { if (fine.matches) set(true); });
+      box.addEventListener('blur', function () { if (fine.matches) set(false); });
+      box.addEventListener('click', function () { if (!fine.matches) set(!box.classList.contains('is-open')); });
+      document.addEventListener('click', function (e) { if (!fine.matches && !box.contains(e.target)) set(false); });
+    })();
+    </script>
 
     <!-- Feature 1: CUSTOM — Cotton -->
     <div class="autoShow">
@@ -484,9 +584,6 @@
         </div>
     <div class="footer_branding">
     <div class="monogram"><a href="index.html" id="kd-monogram-link"><img src="images/KD_monogram.png" alt="KD: The House of Scion monogram — bespoke apparel and leather accessories, home"></a></div>
-
-    <!-- Brand statement: mirrors the copyright's distance below the flag rail -->
-    <p class="footer_statement">KD: The House of Scion — a high-end bespoke design house for apparel and handcrafted leather accessories, cut from the finest natural materials.</p>
 
     <!-- Flag Ticker -->
     <div style="overflow-x:clip;overflow-y:visible;padding:28px 0" id="flag-ticker-wrap">

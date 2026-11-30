@@ -2178,11 +2178,14 @@
 
     <script>
     /* ── Measuring guidelines ───────────────────────────────────────────
-       Opens (once) the moment someone starts entering a measurement.
-       "Recognised" remembers it for this browser; ✕ / Esc / backdrop
-       dismiss it for this visit only. "How to Measure" reopens it.     */
+       Until "Recognised" is pressed, it opens every time someone clicks or
+       tabs into any measurement field (any Woman/Man/Girl/Boy selection).
+       ✕ / Esc / backdrop only close it — it will open again on the next
+       entry. Once recognised, only the "How to Measure" link opens it.
+       Key bumped to .v2 so visitors who acknowledged the first (Namaste)
+       version see this one once.                                       */
     (function () {
-        const KEY     = 'kd.measureGuide.ack';
+        const KEY     = 'kd.measureGuide.ack.v2';
         const overlay = document.getElementById('mg-overlay');
         const modal   = document.getElementById('mg-modal');
         const body    = document.getElementById('mg-body');
@@ -2190,7 +2193,7 @@
         const closeX  = document.getElementById('mg-close');
         const reopen  = document.getElementById('mg-reopen');
         const panel   = document.querySelector('.form-panel');
-        let seenThisVisit = false, returnTo = null, ticking = false;
+        let returnTo = null, ticking = false;
 
         function acknowledged() {
             try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
@@ -2223,20 +2226,24 @@
         }
 
         function close(remember) {
-            seenThisVisit = true;
             if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
             overlay.classList.remove('open');
             overlay.setAttribute('aria-hidden', 'true');
             const target = returnTo; returnTo = null;
-            if (target) setTimeout(() => target.focus({ preventScroll: true }), 400);  // after fade-out
+            // Only hand the cursor back once recognised — refocusing after a
+            // plain close would just reopen it.
+            if (remember && target) setTimeout(() => target.focus({ preventScroll: true }), 400);
             if (remember && typeof window.kdTrack === 'function') window.kdTrack('measure_guide_ack', {});
         }
 
-        panel.addEventListener('focusin', e => {
-            if (!e.target.matches('input[type="number"]')) return;
-            if (seenThisVisit || acknowledged() || isOpen()) return;
-            open(e.target);
-        });
+        function maybeOpen(e) {
+            const el = e.target;
+            if (!el.matches || !el.matches('input[type="number"]')) return;
+            if (acknowledged() || isOpen()) return;
+            open(el);
+        }
+        panel.addEventListener('focusin', maybeOpen);   // click, tap or Tab into a field
+        panel.addEventListener('click', maybeOpen);     // field already had the cursor
 
         ackBtn.addEventListener('click', () => close(true));
         closeX.addEventListener('click', () => close(false));

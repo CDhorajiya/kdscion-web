@@ -771,6 +771,159 @@
             .sr-title { font-size: 1.41rem; }
             .sr-actions { flex-direction: column; }
         }
+
+        /* ────────────────────────────────────────────────────────────
+           Namaste measuring guidelines — opens on first measurement entry
+           ──────────────────────────────────────────────────────────── */
+        .mg-overlay {
+            position: fixed; inset: 0; z-index: 1100;
+            display: flex; align-items: center; justify-content: center;
+            padding: 1.5rem;
+            background: rgba(20, 15, 5, 0.28);
+            backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+        }
+        .mg-overlay.open {
+            opacity: 1; visibility: visible;
+            transition: opacity 0.45s ease, visibility 0s;
+        }
+        .mg-modal {
+            position: relative;
+            width: min(820px, 100%);
+            max-height: 90vh; overflow-y: auto; box-sizing: border-box;
+            background: rgba(255, 253, 248, 0.82);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(100, 70, 0, 0.22);
+            border-radius: 4px;
+            box-shadow: 0 18px 60px rgba(40, 25, 0, 0.25);
+            padding: 2.4rem 2.6rem 2rem;
+            font-family: "Times New Roman", serif;
+            color: rgba(30, 20, 5, 0.9);
+            transform: translateY(18px) scale(0.97);
+            transition: transform 0.55s cubic-bezier(.2,.8,.2,1);
+            outline: 1px solid rgba(160, 120, 40, 0.22); outline-offset: -8px;  /* fine inner gold rule */
+        }
+        .mg-overlay.open .mg-modal { transform: none; }
+        .mg-close {
+            position: absolute; top: 0.9rem; right: 1rem; z-index: 2;
+            background: none; border: none; cursor: pointer;
+            font-size: 2.24rem; line-height: 1; color: rgba(100, 70, 0, 0.55);
+            padding: 0.3rem 0.5rem; transition: color 0.2s;
+        }
+        .mg-close:hover { color: rgba(70, 45, 0, 1); }
+
+        .mg-head { text-align: center; margin-bottom: 1.6rem; }
+        .mg-namaste { width: 92px; height: 104px; display: block; margin: 0 auto 0.6rem; }
+        .mg-namaste .rays { transform-origin: 60px 70px; animation: mgGlow 3.2s ease-in-out infinite; }
+        @keyframes mgGlow { 0%,100% { opacity: 0.35; } 50% { opacity: 0.95; } }
+        .mg-eyebrow {
+            margin: 0; font-size: 1.47rem; letter-spacing: 6px; text-transform: uppercase;
+            color: rgba(140, 95, 20, 0.9);
+        }
+        .mg-title {
+            margin: 0.35rem 0 0.7rem; font-size: 2.8rem; font-weight: 400;
+            letter-spacing: 3px; text-transform: uppercase; color: rgba(30, 20, 5, 0.92);
+        }
+        .mg-intro {
+            margin: 0 auto; max-width: 560px; font-size: 1.68rem; line-height: 1.6;
+            font-style: italic; color: rgba(60, 40, 10, 0.8);
+        }
+        .mg-ornament {
+            display: flex; align-items: center; gap: 0.8rem; justify-content: center;
+            margin: 1.2rem auto 0; max-width: 300px; color: rgba(160, 120, 40, 0.7); font-size: 1.4rem;
+        }
+        .mg-ornament::before, .mg-ornament::after {
+            content: ""; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(160,120,40,0.5), transparent);
+        }
+
+        .mg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        .mg-card {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(100, 70, 0, 0.14); border-radius: 3px;
+            padding: 1.2rem 1.3rem 1rem;
+        }
+        .mg-card h4 {
+            margin: 0 0 0.8rem; font-size: 1.61rem; font-weight: 400;
+            letter-spacing: 4px; text-transform: uppercase;
+            padding-bottom: 0.55rem; border-bottom: 1px solid rgba(100, 70, 0, 0.15);
+        }
+        .mg-do h4   { color: #2a6e2a; }
+        .mg-dont h4 { color: #9a3b26; }
+        .mg-modal ul li { display: block; }
+        .mg-card ul { list-style: none; margin: 0; padding: 0; }
+        .mg-card li {
+            position: relative; padding-left: 1.6rem; margin-bottom: 0.65rem;
+            font-size: 1.54rem; line-height: 1.45; color: rgba(40, 28, 8, 0.88);
+        }
+        .mg-card li::before { position: absolute; left: 0; top: 0; font-size: 1.47rem; }
+        .mg-do li::before   { content: "✓"; color: #2a6e2a; }
+        .mg-dont li::before { content: "✕"; color: #9a3b26; }
+        .mg-card li em { font-style: normal; color: rgba(110, 75, 10, 0.95); }
+
+        .mg-helper {
+            margin-top: 1.4rem; padding: 1.3rem 1.4rem 1.2rem;
+            background: linear-gradient(135deg, rgba(255, 246, 228, 0.9), rgba(255, 252, 244, 0.85));
+            border: 1px solid rgba(232, 184, 122, 0.75); border-radius: 3px;
+        }
+        .mg-helper h4 {
+            margin: 0 0 0.4rem; font-size: 1.75rem; font-weight: 400;
+            letter-spacing: 3px; text-transform: uppercase; color: rgba(120, 75, 10, 0.95);
+        }
+        .mg-helper > p { margin: 0 0 1rem; font-size: 1.57rem; line-height: 1.55; color: rgba(70, 45, 10, 0.9); }
+        .mg-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .mg-side {
+            display: flex; gap: 0.9rem; align-items: flex-start;
+            background: rgba(255, 255, 255, 0.65); border-radius: 3px;
+            border: 1px solid rgba(100, 70, 0, 0.12); padding: 0.9rem 1rem;
+        }
+        .mg-side svg { flex: 0 0 58px; width: 58px; height: 84px; }
+        .mg-side strong {
+            display: block; margin-bottom: 0.3rem; font-weight: 400;
+            font-size: 1.47rem; letter-spacing: 2px; text-transform: uppercase;
+        }
+        .mg-side.good strong { color: #2a6e2a; }
+        .mg-side.bad  strong { color: #9a3b26; }
+        .mg-side ul { margin: 0; padding-left: 1.6rem; list-style: disc; }
+        .mg-modal .mg-side li { display: list-item; }
+        .mg-side li { font-size: 1.43rem; line-height: 1.4; margin-bottom: 0.25rem; color: rgba(40, 28, 8, 0.85); }
+
+        .mg-foot { margin-top: 1.6rem; text-align: center; }
+        .mg-promise { margin: 0 0 1rem; font-size: 1.54rem; font-style: italic; color: rgba(70, 45, 10, 0.75); }
+        .mg-ack {
+            background: #1a1a1a; border: 1px solid #1a1a1a; color: #fff;
+            font-family: "Times New Roman", serif; font-size: 1.61rem;
+            letter-spacing: 4px; text-transform: uppercase;
+            padding: 0.85rem 2.4rem; border-radius: 2px; cursor: pointer;
+            transition: background 0.25s, letter-spacing 0.35s;
+        }
+        .mg-ack:hover { background: #3a2a0a; letter-spacing: 5px; }
+        .mg-ack:focus { outline: none; }
+        .mg-ack:focus-visible { outline: 2px solid rgba(200, 154, 58, 0.9); outline-offset: 3px; }
+
+        .mg-reopen {
+            display: inline-block; margin: 0 0 0.9rem; padding: 0;
+            background: none; border: none; cursor: pointer;
+            font-family: "Times New Roman", serif; font-size: 1.4rem;
+            letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(100, 70, 0, 0.8); border-bottom: 1px solid rgba(100, 70, 0, 0.3);
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .mg-reopen:hover { color: rgba(60, 40, 0, 1); border-color: rgba(60, 40, 0, 0.6); }
+
+        @media (max-width: 768px) {
+            .mg-overlay { padding: 0.8rem; align-items: flex-end; }
+            .mg-modal { padding: 1.9rem 1.2rem 1.5rem; max-height: 92vh; }
+            .mg-title { font-size: 2.17rem; letter-spacing: 2px; }
+            .mg-cols, .mg-compare { grid-template-columns: 1fr; }
+            .mg-ack { width: 100%; padding: 0.85rem 1rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mg-overlay, .mg-modal { transition: none; }
+            .mg-namaste .rays { animation: none; }
+        }
     </style>
 </head>
 <body>
@@ -808,6 +961,7 @@
 
                 <p class="form-title">Body Measurements</p>
                 <p class="form-unit-note">Enter measurements in your preferred unit</p>
+                <button class="mg-reopen" id="mg-reopen" type="button">✦ How to Measure</button>
 
                 <!-- Unit toggle -->
                 <div class="unit-toggle">
@@ -1830,6 +1984,193 @@
                         .scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
         });
+    })();
+    </script>
+
+
+    <!-- ── Namaste measuring guidelines (opens on first measurement entry) ── -->
+    <div class="mg-overlay" id="mg-overlay" role="dialog" aria-modal="true" aria-labelledby="mg-title" aria-hidden="true">
+        <div class="mg-modal">
+            <button class="mg-close" id="mg-close" type="button" aria-label="Close">&times;</button>
+
+            <div class="mg-head">
+                <!-- Namaste: palms joined, a quiet glow of gratitude -->
+                <svg class="mg-namaste" viewBox="0 0 120 136" aria-hidden="true">
+                    <g class="rays" stroke="rgba(190,140,40,0.8)" stroke-width="1.4" stroke-linecap="round">
+                        <line x1="60" y1="2"  x2="60" y2="9"/>
+                        <line x1="36" y1="10" x2="40" y2="16"/>
+                        <line x1="84" y1="10" x2="80" y2="16"/>
+                        <line x1="20" y1="28" x2="27" y2="32"/>
+                        <line x1="100" y1="28" x2="93" y2="32"/>
+                    </g>
+                    <g fill="rgba(255,248,232,0.9)" stroke="rgba(100,70,0,0.9)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+                        <!-- two palms pressed together, fingertips up -->
+                        <path d="M60 16 C55 18 51 26 48 38 C45 50 43 62 42 74 C41 84 41 92 42 102 L60 102 Z"/>
+                        <path d="M60 16 C65 18 69 26 72 38 C75 50 77 62 78 74 C79 84 79 92 78 102 L60 102 Z"/>
+                    </g>
+                    <g fill="none" stroke="rgba(100,70,0,0.5)" stroke-width="1" stroke-linecap="round">
+                        <!-- finger divisions -->
+                        <path d="M57 24 C54 34 51 46 49.5 58"/>
+                        <path d="M55 36 C53 44 51.5 52 50.5 62"/>
+                        <path d="M63 24 C66 34 69 46 70.5 58"/>
+                        <path d="M65 36 C67 44 68.5 52 69.5 62"/>
+                    </g>
+                    <g fill="none" stroke="rgba(100,70,0,0.9)" stroke-width="1.6" stroke-linecap="round">
+                        <!-- thumbs resting along the centre -->
+                        <path d="M44 66 C50 64 55 70 57 80 C58 86 59 90 60 94"/>
+                        <path d="M76 66 C70 64 65 70 63 80 C62 86 61 90 60 94"/>
+                    </g>
+                    <!-- tailored cuffs: the house's signature -->
+                    <rect x="38" y="102" width="44" height="10" rx="1.5" fill="rgba(200,154,58,0.18)" stroke="rgba(160,120,40,0.9)" stroke-width="1.4"/>
+                    <line x1="60" y1="102" x2="60" y2="112" stroke="rgba(160,120,40,0.7)" stroke-width="1"/>
+                    <circle cx="50" cy="107" r="1.6" fill="rgba(160,120,40,0.95)"/>
+                    <circle cx="70" cy="107" r="1.6" fill="rgba(160,120,40,0.95)"/>
+                    <path d="M40 112 L42 132 M80 112 L78 132" fill="none" stroke="rgba(100,70,0,0.9)" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <p class="mg-eyebrow">Namaste</p>
+                <h3 class="mg-title" id="mg-title">Help Us Achieve Perfection</h3>
+                <p class="mg-intro">
+                    Every King Dhorajiya piece is cut for one body only &mdash; yours. Our atelier
+                    can only be as precise as the numbers you give us, so a few careful minutes
+                    here become a lifetime of perfect fit.
+                </p>
+                <div class="mg-ornament">✦</div>
+            </div>
+
+            <div class="mg-cols">
+                <div class="mg-card mg-do">
+                    <h4>The Do&rsquo;s</h4>
+                    <ul>
+                        <li>Use a <em>soft tailor&rsquo;s tape</em> &mdash; never a metal or carpenter&rsquo;s tape.</li>
+                        <li>Wear <em>light, fitted clothing</em>, or the undergarments you will wear with the piece.</li>
+                        <li>Stand tall and natural, feet hip-width apart, <em>shoulders relaxed</em>, breathing normally.</li>
+                        <li>Keep the tape <em>level with the floor</em> around chest, waist and hips.</li>
+                        <li>Snug, never tight &mdash; <em>one finger</em> should slip beneath the tape.</li>
+                        <li>Measure <em>each point twice</em> and record to the nearest 0.5&nbsp;cm / &frac14;&nbsp;in.</li>
+                        <li>Measure height <em>barefoot</em>, against a wall.</li>
+                    </ul>
+                </div>
+                <div class="mg-card mg-dont">
+                    <h4>The Don&rsquo;ts</h4>
+                    <ul>
+                        <li>Don&rsquo;t measure over jeans, jackets, belts or bulky layers.</li>
+                        <li>Don&rsquo;t hold your breath, draw in the stomach or flex.</li>
+                        <li>Don&rsquo;t pull the tape tight, or let it twist or sag at the back.</li>
+                        <li>Don&rsquo;t add ease or round up &mdash; <em>we build the right ease into every design</em>.</li>
+                        <li>Don&rsquo;t copy sizes from another garment or a brand&rsquo;s size label.</li>
+                        <li>Don&rsquo;t bend your head to read the tape &mdash; it shifts neck and shoulder readings.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mg-helper">
+                <h4>Invite a Second Pair of Hands</h4>
+                <p>
+                    In our atelier, no client measures themselves &mdash; and neither should you.
+                    Ask a family member or friend to hold the tape while you stand still.
+                    It is the closest thing to standing before our master tailor.
+                </p>
+                <div class="mg-compare">
+                    <div class="mg-side good">
+                        <!-- figure standing straight, level tape -->
+                        <svg viewBox="0 0 58 84" aria-hidden="true">
+                            <g fill="none" stroke="rgba(42,110,42,0.85)" stroke-width="1.6" stroke-linecap="round">
+                                <circle cx="29" cy="10" r="6"/>
+                                <path d="M29 16 L29 52 M29 52 L21 80 M29 52 L37 80 M29 24 L17 46 M29 24 L41 46"/>
+                            </g>
+                            <line x1="16" y1="36" x2="42" y2="36" stroke="#c89a3a" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                        <div>
+                            <strong>Measured by Another</strong>
+                            <ul>
+                                <li>Arms rest, posture stays true</li>
+                                <li>Tape seen all the way round</li>
+                                <li>Back, shoulder &amp; sleeve read exactly</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mg-side bad">
+                        <!-- figure reaching back, head bowed, tilted tape -->
+                        <svg viewBox="0 0 58 84" aria-hidden="true">
+                            <g fill="none" stroke="rgba(154,59,38,0.85)" stroke-width="1.6" stroke-linecap="round">
+                                <circle cx="31" cy="13" r="6"/>
+                                <path d="M29 19 L28 52 M28 52 L20 80 M28 52 L36 80 M29 25 L12 18 M29 25 L46 18"/>
+                            </g>
+                            <line x1="14" y1="30" x2="42" y2="42" stroke="#c89a3a" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                        <div>
+                            <strong>Measured Alone</strong>
+                            <ul>
+                                <li>Raised arms lift chest &amp; shoulders</li>
+                                <li>Tape tilts unseen behind the back</li>
+                                <li>Bowed head skews neck &amp; back length</li>
+                                <li>Small errors add up to a garment that is merely close</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mg-foot">
+                <p class="mg-promise">Give us true numbers &mdash; we will give you a perfect fit.</p>
+                <button class="mg-ack" id="mg-ack" type="button">🙏&nbsp; Understood &mdash; Let&rsquo;s Begin</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* ── Namaste measuring guidelines ───────────────────────────────────
+       Opens (once) the moment someone starts entering a measurement.
+       "Understood" remembers it for this browser; ✕ / Esc / backdrop
+       dismiss it for this visit only. "How to Measure" reopens it.     */
+    (function () {
+        const KEY     = 'kd.measureGuide.ack';
+        const overlay = document.getElementById('mg-overlay');
+        const ackBtn  = document.getElementById('mg-ack');
+        const closeX  = document.getElementById('mg-close');
+        const reopen  = document.getElementById('mg-reopen');
+        const panel   = document.querySelector('.form-panel');
+        let seenThisVisit = false, returnTo = null;
+
+        function acknowledged() {
+            try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+        }
+        function isOpen() { return overlay.classList.contains('open'); }
+
+        function open(fromInput) {
+            returnTo = fromInput || null;
+            if (fromInput) fromInput.blur();          // keep mobile keyboard down while reading
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.classList.add('open');
+            overlay.querySelector('.mg-modal').scrollTop = 0;
+            setTimeout(() => ackBtn.focus({ preventScroll: true }), 450);
+            if (typeof window.kdTrack === 'function') window.kdTrack('measure_guide_open', {});
+        }
+
+        function close(remember) {
+            seenThisVisit = true;
+            if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+            const target = returnTo; returnTo = null;
+            if (target) setTimeout(() => target.focus(), 460);  // after fade-out
+            if (remember && typeof window.kdTrack === 'function') window.kdTrack('measure_guide_ack', {});
+        }
+
+        panel.addEventListener('focusin', e => {
+            const el = e.target;
+            if (!el.matches('input[type="number"]')) return;
+            if (seenThisVisit || acknowledged() || isOpen()) return;
+            open(el);
+        });
+
+        ackBtn.addEventListener('click', () => close(true));
+        closeX.addEventListener('click', () => close(false));
+        overlay.addEventListener('click', e => { if (e.target === overlay) close(false); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && isOpen()) close(false);
+        });
+        if (reopen) reopen.addEventListener('click', () => open(null));
     })();
     </script>
 

@@ -764,7 +764,7 @@
   <!-- ── PIN Gate ── -->
   <div id="pin-gate">
     <img src="images/KD_monogram.png" alt="KD" class="pin-monogram">
-    <p class="pin-title">Workshop Access</p>
+    <p class="pin-title">The House Access</p>
     <input
       type="tel"
       id="pin-input"
@@ -809,6 +809,7 @@
       <button class="dash-tab" onclick="switchTab('forum')">Forum</button>
       <button class="dash-tab" onclick="switchTab('traffic')">Traffic</button>
       <button class="dash-tab" onclick="switchTab('colour')">Colour</button>
+      <button class="dash-tab" onclick="switchTab('inventory')">Inventory</button>
     </div>
 
     <!-- Orders pane -->
@@ -882,6 +883,14 @@
       <div id="colour-panel" style="background:#fff;border:1px solid #e0e0e0;border-radius:3px;padding:2rem 2.5rem;">
         <p style="color:#888;">Loading colour coverage…</p>
       </div>
+    </div>
+
+    <!-- ══ Inventory pane ══
+         Leather › Tannery › Article › Colour: packed hides, openings, pace,
+         monthly summaries and low-stock warnings. View: js/inventory-ui.js,
+         data: js/leather-inventory.js (Firebase inventory/leather). -->
+    <div id="pane-inventory" class="dash-pane">
+      <div id="inventory-panel"></div>
     </div>
 
     <!-- ══ Forum pane ══ -->
@@ -3985,5 +3994,6 @@ const ALL_DESIGNS = [
 
 
     <script src="js/analytics.js"></script>
+    <script type="module" src="js/inventory-ui.js"></script>
 </body>
 </html>

@@ -893,12 +893,10 @@
     <h3 class="modal-title" style="font-size:1.8rem;">House Reply</h3>
 
     <div id="pin-section">
-      <p style="font-family:'Times New Roman',serif;font-size:1.4rem;color:#666;margin-bottom:2.4rem;letter-spacing:0.08rem;">Enter the House PIN to reply.</p>
+      <p style="font-family:'Times New Roman',serif;font-size:1.4rem;color:#666;margin-bottom:2.4rem;letter-spacing:0.08rem;">Sign in with the House account to reply.</p>
       <div style="text-align:center;">
-        <input type="password" class="pin-input" id="house-pin" placeholder="····" maxlength="8"
-               onkeydown="if(event.key==='Enter')checkPin()">
         <div class="pin-error" id="pin-error"></div>
-        <button class="btn-raise" style="margin-top:2rem;" onclick="checkPin()">Enter</button>
+        <button class="btn-raise" style="margin-top:2rem;" onclick="houseSignIn()">Sign in with Google</button>
       </div>
     </div>
 
@@ -930,9 +928,8 @@
 
 // Firebase config lives in js/firebase-config.js (shared with admin-dashboard.html).
 import { FIREBASE_CONFIG, IS_DEMO } from './js/firebase-config.js';
-
-// ── House PIN (change before launch) ──────────────
-const HOUSE_PIN = "KINGKD";
+// House replies need the House Google account (same sign-in as the admin dashboard).
+import { watchHouseUser, signInHouse, signOutHouse, isHouseAccount } from './js/admin-auth.js';
 
 // ════════════════════════════════════════════════════
 
@@ -941,11 +938,11 @@ let db, FB;
 
 if (!IS_DEMO) {
   document.getElementById('setup-banner').classList.add('hidden');
-  const [{ initializeApp }, fbdb] = await Promise.all([
+  const [{ initializeApp, getApps, getApp }, fbdb] = await Promise.all([
     import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),
     import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js")
   ]);
-  const app = initializeApp(FIREBASE_CONFIG);
+  const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);   // shared with the House sign-in
   db = fbdb.getDatabase(app);
   FB = fbdb;
 }
@@ -1466,7 +1463,6 @@ window.openHouseModal = function(qid) {
   document.getElementById('house-reply-ta').value = '';
   document.getElementById('house-status').textContent = '';
   document.getElementById('pin-error').textContent = '';
-  document.getElementById('house-pin').value = '';
 
   if (houseUnlocked) {
     document.getElementById('pin-section').classList.add('hidden');
@@ -1475,21 +1471,36 @@ window.openHouseModal = function(qid) {
   } else {
     document.getElementById('pin-section').classList.remove('hidden');
     document.getElementById('reply-section').classList.add('hidden');
-    setTimeout(()=>document.getElementById('house-pin').focus(),80);
   }
 };
 window.closeHouseModal = () => document.getElementById('house-modal').classList.add('hidden');
 
-window.checkPin = function() {
-  const pin = document.getElementById('house-pin').value;
-  if (pin === HOUSE_PIN) {
+function showHouseReply() {
+  document.getElementById('pin-section').classList.add('hidden');
+  document.getElementById('reply-section').classList.remove('hidden');
+  document.getElementById('house-reply-ta').focus();
+}
+
+watchHouseUser(async (user) => {
+  if (isHouseAccount(user)) {
     houseUnlocked = true;
-    document.getElementById('pin-section').classList.add('hidden');
-    document.getElementById('reply-section').classList.remove('hidden');
-    document.getElementById('house-reply-ta').focus();
-  } else {
-    document.getElementById('pin-error').textContent = 'Incorrect PIN.';
-    document.getElementById('house-pin').value = '';
+    if (!document.getElementById('house-modal').classList.contains('hidden')) showHouseReply();
+    return;
+  }
+  houseUnlocked = false;
+  if (user) {   // signed in, but not the House account
+    document.getElementById('pin-error').textContent = 'This Google account is not the House account.';
+    await signOutHouse();
+  }
+}).catch(err => console.warn('[forum] House sign-in unavailable:', err?.message ?? err));
+
+window.houseSignIn = async function() {
+  document.getElementById('pin-error').textContent = '';
+  try { await signInHouse(); }
+  catch (err) {
+    if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') {
+      document.getElementById('pin-error').textContent = 'Sign-in failed — ' + (err?.code || err?.message || 'please try again');
+    }
   }
 };
 
@@ -1497,6 +1508,7 @@ window.sendHouseReply = async function(resolve) {
   const text = document.getElementById('house-reply-ta').value.trim();
   const role = document.getElementById('house-role').value;
   const stat = document.getElementById('house-status');
+  if (!houseUnlocked) { stat.textContent = 'Sign in with the House account first.'; return; }
   if (!text) { stat.textContent = 'Please enter a reply.'; return; }
   stat.textContent = 'Sending…';
 

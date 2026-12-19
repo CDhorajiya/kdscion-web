@@ -35,11 +35,11 @@ let fFB  = null; // the firebase-database module itself (ref/get/set/onValue/upd
 
 async function ensureFirebase() {
   if (fDb) return;
-  const [{ initializeApp }, fbdb] = await Promise.all([
+  const [{ initializeApp, getApps, getApp }, fbdb] = await Promise.all([
     import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js'),
   ]);
-  fApp = initializeApp(FIREBASE_CONFIG);
+  fApp = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);   // shared with the House sign-in
   fDb  = fbdb.getDatabase(fApp);
   fFB  = fbdb;
 }

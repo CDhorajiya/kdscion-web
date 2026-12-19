@@ -52,22 +52,30 @@
       margin: 0;
       font-weight: 400;
     }
-    .pin-input {
-      font-family: "Courier New", monospace;
-      font-size: var(--ds-xxl);
-      letter-spacing: 0.5rem;
-      text-align: center;
-      width: 13rem;
-      border: none;
-      border-bottom: 2px solid #111;
-      outline: none;
-      background: transparent;
+    .signin-btn {
+      font-family: "Times New Roman", serif;
+      font-size: var(--ds-base);
+      letter-spacing: 3px;
+      text-transform: uppercase;
       color: #111;
-      padding: 0.4rem 0;
-      transition: border-color 0.2s;
-      -webkit-text-security: disc;
+      background: transparent;
+      border: 1px solid #111;
+      padding: 1rem 2.4rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
     }
-    .pin-input:focus { border-bottom-color: #111; }
+    .signin-btn:hover { background: #111; color: #fff; }
+    .signin-btn[hidden], .signin-uid[hidden] { display: none; }
+    .signin-uid {
+      font-family: "Courier New", monospace;
+      font-size: var(--ds-base);
+      color: #555;
+      margin: 0;
+      max-width: 90vw;
+      text-align: center;
+      line-height: 1.6;
+      user-select: all;
+    }
     .pin-error {
       font-family: "Times New Roman", serif;
       font-size: var(--ds-base);
@@ -765,17 +773,10 @@
   <div id="pin-gate">
     <img src="images/KD_monogram.png" alt="KD" class="pin-monogram">
     <p class="pin-title">The House Access</p>
-    <input
-      type="tel"
-      id="pin-input"
-      class="pin-input"
-      maxlength="6"
-      placeholder="· · · · · ·"
-      autocomplete="off"
-      autofocus
-    >
+    <button type="button" class="signin-btn" id="signin-btn" hidden>Sign in with Google</button>
     <p class="pin-error" id="pin-error"></p>
-    <p class="pin-hint">Enter PIN to continue</p>
+    <p class="pin-hint" id="pin-hint">Checking sign-in…</p>
+    <p class="signin-uid" id="signin-uid" hidden></p>
     <a href="index.html" style="position:absolute;bottom:2rem;right:2.5rem;font-family:'Times New Roman',serif;font-size:var(--ds-sm);letter-spacing:4px;text-transform:uppercase;color:#111;text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='#111'" onmouseout="this.style.color='#111'">← Home</a>
   </div>
 
@@ -1081,35 +1082,56 @@
 
   <!-- Chart.js + geo plugin + topojson (loaded lazily when Traffic tab opens) -->
   <script type="module">
-    // ── PIN Gate ─────────────────────────────────────────────────────────────
-    // Change this PIN to whatever you want
-    const ADMIN_PIN = '119043';
-    const SESSION_KEY = 'kd_admin_unlocked';
+    // ── House sign-in gate ───────────────────────────────────────────────────
+    // Google sign-in replaces the old PIN. The database rules only accept admin
+    // writes from the House account, so this sign-in is what makes saving work.
+    import { watchHouseUser, signInHouse, signOutHouse, isHouseAccount, ADMIN_UIDS } from './js/admin-auth.js';
 
-    const gate     = document.getElementById('pin-gate');
-    const pinInput = document.getElementById('pin-input');
-    const pinError = document.getElementById('pin-error');
+    const gate      = document.getElementById('pin-gate');
+    const signinBtn = document.getElementById('signin-btn');
+    const pinError  = document.getElementById('pin-error');
+    const pinHint   = document.getElementById('pin-hint');
+    const uidLine   = document.getElementById('signin-uid');
 
-    function unlock() {
-      sessionStorage.setItem(SESSION_KEY, '1');
-      gate.classList.add('hidden');
-    }
+    let setupUser = null;   // set while ADMIN_UIDS is empty: show the uid, then continue
 
-    if (sessionStorage.getItem(SESSION_KEY) === '1') {
-      unlock();
-    }
-
-    pinInput.addEventListener('input', () => {
+    signinBtn.addEventListener('click', async () => {
+      if (setupUser) { gate.classList.add('hidden'); return; }
       pinError.textContent = '';
-      if (pinInput.value.length === ADMIN_PIN.length) {
-        if (pinInput.value === ADMIN_PIN) {
-          unlock();
-        } else {
-          pinError.textContent = 'Incorrect PIN';
-          pinInput.value = '';
-          pinInput.focus();
+      uidLine.hidden = true;
+      try { await signInHouse(); }
+      catch (err) {
+        if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') {
+          pinError.textContent = 'Sign-in failed — ' + (err?.code || err?.message || 'please try again');
         }
       }
+    });
+
+    watchHouseUser(async (user) => {
+      setupUser = null;
+      signinBtn.textContent = 'Sign in with Google';
+      if (user && isHouseAccount(user)) {
+        if (ADMIN_UIDS.length) { gate.classList.add('hidden'); return; }
+        // Setup: the House account's uid goes into ADMIN_UIDS and the database rules.
+        setupUser = user;
+        pinHint.textContent = 'Signed in — copy this House account id into the setup';
+        uidLine.textContent = user.email + ' · uid: ' + user.uid;
+        uidLine.hidden = false;
+        signinBtn.textContent = 'Continue';
+        signinBtn.hidden = false;
+        return;
+      }
+      gate.classList.remove('hidden');
+      signinBtn.hidden = false;
+      pinHint.textContent = 'Sign in with the House account to continue';
+      if (user) {
+        pinError.textContent = 'This Google account is not the House account';
+        uidLine.textContent = user.email + ' · uid: ' + user.uid;
+        uidLine.hidden = false;
+        await signOutHouse();
+      }
+    }).catch(err => {
+      pinError.textContent = 'Sign-in unavailable — ' + (err?.message || err);
     });
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -3476,11 +3498,11 @@ const ALL_DESIGNS = [
 
     let fDb, fFB;
     if (!IS_DEMO) {
-      const [{ initializeApp }, fbdb] = await Promise.all([
+      const [{ initializeApp, getApps, getApp }, fbdb] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),
         import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js")
       ]);
-      const fApp = initializeApp(FIREBASE_CONFIG);
+      const fApp = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);   // shared with the House sign-in
       fDb = fbdb.getDatabase(fApp);
       fFB = fbdb;
     }

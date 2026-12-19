@@ -62,11 +62,13 @@ function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(tree
 function loadLocal() { try { return norm(JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null')); } catch { return empty(); } }
 
 async function connect() {
-  const [{ initializeApp, getApps }, mod] = await Promise.all([
+  const [{ initializeApp, getApps, getApp }, mod] = await Promise.all([
     import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js'),
   ]);
-  const app = getApps().find(a => a.name === 'kd-inventory') || initializeApp(FIREBASE_CONFIG, 'kd-inventory');
+  // The default app, shared with the House sign-in (js/admin-auth.js): the
+  // database rules only accept inventory writes from the signed-in House account.
+  const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
   return { db: mod.getDatabase(app), mod };
 }
 
